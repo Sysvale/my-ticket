@@ -15,6 +15,7 @@ const SOURCE_TEXT = {
   assigned: 'atribuído a você',
   observer: 'você é observador',
   requester: 'aberto por você',
+  group: 'atribuído ao seu grupo',
 };
 
 // `fp` e `baseUrl` dizem de quem é este cache (veja credentialFingerprint): trocar de conta ou de GLPI o descarta.
@@ -67,7 +68,7 @@ export async function credentialFingerprint(cfg) {
 
 // Descobre os tickets do radar: um search por papel (atribuído/observador/
 // requerente, só em aberto) + um search por lote de IDs acompanhados à mão.
-export async function discover({ cfg, api, meId, watchedIds = [] }) {
+export async function discover({ cfg, api, meId, groupIds = [], watchedIds = [] }) {
   const found = new Map();
   const add = (row, source) => {
     const cur = found.get(row.id) ?? { row, sources: new Set() };
@@ -88,6 +89,22 @@ export async function discover({ cfg, api, meId, watchedIds = [] }) {
         })
         .then((rows) => rows.forEach((r) => add(r, role))),
     );
+  }
+  // Um search por grupo: misturar grupos com OR e o filtro de status na mesma consulta muda a precedência no GLPI.
+  if (cfg.roles.group) {
+    for (const groupId of groupIds) {
+      jobs.push(
+        api
+          .searchTickets({
+            criteria: [
+              { field: FIELD.GROUP_TECH, value: groupId },
+              { field: FIELD.STATUS, value: 'notold' },
+            ],
+            extraField: cfg.extraField,
+          })
+          .then((rows) => rows.forEach((r) => add(r, 'group'))),
+      );
+    }
   }
   for (const part of chunks(watchedIds, ID_CHUNK)) {
     jobs.push(
@@ -160,10 +177,11 @@ export async function runPoll({ cfg, state, watched = {}, api, clock = Date.now 
     next.baseUrl = cfg.baseUrl;
   }
   next.me ??= await api.me();
+  if (cfg.roles.group && !next.me.groups) next.me = await api.me(); // cache de antes do papel "grupo"
   const meId = next.me.id;
   const watchedIds = Object.keys(watched).map(Number);
 
-  const found = await discover({ cfg, api, meId, watchedIds });
+  const found = await discover({ cfg, api, meId, groupIds: next.me.groups ?? [], watchedIds });
   const ids = [...new Set([...found.keys(), ...Object.keys(next.tickets).map(Number), ...watchedIds])];
   const alerts = [];
   const failed = []; // tickets que o GLPI não conseguiu ler nesta rodada

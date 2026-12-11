@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 // A versão que está instalada: a do manifest, lida em tempo de execução (nunca escrita à mão).
 $('version').textContent = chrome.runtime.getManifest().version;
 
-const ROLES = ['assigned', 'observer', 'requester'];
+const ROLES = ['assigned', 'observer', 'requester', 'group'];
 const NOTIFY = ['followup', 'solution', 'status', 'extra', 'new'];
 
 $('sound-name').replaceChildren(...Object.entries(SOUNDS).map(([value, s]) => {
@@ -131,7 +131,7 @@ $('test').addEventListener('click', async () => {
   if (!r?.ok) return show(r?.error ?? 'Falha desconhecida.', 'bad');
   show([
     `Conectado como ${r.user.name || 'usuário'} (id ${r.user.id})${r.version ? ` · GLPI ${r.version}` : ''}.`,
-    `Tickets em aberto no seu radar: ${r.counts.assigned} atribuído(s), ${r.counts.observer} como observador, ${r.counts.requester} aberto(s) por você.`,
+    `Tickets em aberto no seu radar: ${r.counts.assigned} atribuído(s), ${r.counts.observer} como observador, ${r.counts.requester} aberto(s) por você, ${r.counts.group} do(s) seu(s) grupo(s).`,
   ], 'ok');
 });
 

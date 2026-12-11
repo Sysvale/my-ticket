@@ -277,8 +277,8 @@ async function testConnection(input) {
     const api = createClient(cfg); // sem sessionStore: teste isolado
     const me = await api.me();
     const version = await api.version().catch(() => null);
-    const found = await discover({ cfg, api, meId: me.id });
-    const counts = { assigned: 0, observer: 0, requester: 0 };
+    const found = await discover({ cfg, api, meId: me.id, groupIds: me.groups });
+    const counts = { assigned: 0, observer: 0, requester: 0, group: 0 };
     for (const { sources } of found.values()) for (const s of sources) counts[s] += 1;
     return { ok: true, user: me, version, counts };
   } catch (e) {

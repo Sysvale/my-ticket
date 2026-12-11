@@ -22,6 +22,7 @@ export const SOURCE_LABEL = {
   assigned: 'atribuído',
   observer: 'observador',
   requester: 'requerente',
+  group: 'via grupo',
   manual: 'manual',
 };
 

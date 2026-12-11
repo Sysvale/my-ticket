@@ -19,7 +19,7 @@ test('mergeConfig não altera o objeto de padrões e completa papéis e avisos p
   const before = JSON.stringify(DEFAULT_CONFIG);
   const cfg = mergeConfig({ roles: { assigned: false }, notify: { extra: false }, sound: { volume: 0 } });
   assert.equal(JSON.stringify(DEFAULT_CONFIG), before);
-  assert.deepEqual(cfg.roles, { assigned: false, observer: true, requester: true });
+  assert.deepEqual(cfg.roles, { assigned: false, observer: true, requester: true, group: false });
   assert.equal(cfg.notify.extra, false);
   assert.equal(cfg.notify.followup, true);
   assert.equal(cfg.sound.volume, 0); // 0 é um valor válido (mudo), não "ausente"

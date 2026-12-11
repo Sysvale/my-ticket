@@ -27,7 +27,7 @@ const ticket = (id, over = {}) => ({
 function makeWorld() {
   return {
     me: { id: 7, name: 'Igor' },
-    roles: { assigned: [], observer: [], requester: [] },
+    roles: { assigned: [], observer: [], requester: [], group: [] },
     all: [],
     tickets: {},
     followups: {},
@@ -39,12 +39,13 @@ function makeWorld() {
 
 function fakeApi(w) {
   const desc = (list) => [...(list ?? [])].sort((a, b) => b.id - a.id);
-  const roleOf = { [FIELD.TECH]: 'assigned', [FIELD.WATCHER]: 'observer', [FIELD.REQUESTER]: 'requester' };
+  const roleOf = { [FIELD.TECH]: 'assigned', [FIELD.WATCHER]: 'observer', [FIELD.REQUESTER]: 'requester', [FIELD.GROUP_TECH]: 'group' };
   return {
     me: async () => w.me,
     searchTickets: async ({ criteria }) => {
       const first = criteria[0];
       if (first.field !== FIELD.ID) (w.searchedAs ??= new Set()).add(Number(first.value));
+      if (first.field === FIELD.GROUP_TECH) (w.searchedGroups ??= []).push(Number(first.value));
       if (first.field === FIELD.ID) {
         const wanted = criteria.map((c) => Number(c.value));
         return w.all.filter((r) => wanted.includes(r.id));
@@ -505,4 +506,20 @@ test('reset avisa quando o cache de outra conta ou de outro GLPI foi descartado 
   w.me = { id: 8, name: 'Outra' };
   const otherAccount = await poll(w, { state: otherSite.state, cfg: { baseUrl: 'https://glpi-b.test', userToken: 'token-da-outra' } });
   assert.equal(otherAccount.reset, true);
+});
+
+test('papel "grupo": busca por grupo técnico e marca a origem; desligado, não busca', async () => {
+  const w = baseWorld();
+  w.me = { id: 7, name: 'Igor', groups: [3, 4] };
+  w.roles.assigned = [];
+  w.roles.group = [row(1)];
+  const on = await poll(w, { cfg: { roles: { group: true } } });
+  assert.deepEqual(w.searchedGroups.sort(), [3, 4]);
+  assert.deepEqual(on.state.tickets[1].sources, ['group']);
+
+  const w2 = baseWorld();
+  w2.me = { id: 7, name: 'Igor', groups: [3] };
+  w2.roles.group = [row(1)];
+  await poll(w2);
+  assert.equal(w2.searchedGroups, undefined);
 });

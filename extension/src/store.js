@@ -16,7 +16,7 @@ export const DEFAULT_CONFIG = {
   appToken: '',
   userToken: '',
   pollMinutes: 2,
-  roles: { assigned: true, observer: true, requester: true },
+  roles: { assigned: true, observer: true, requester: true, group: false }, // group: desligado, grupos grandes geram muito aviso
   notify: { followup: true, solution: true, status: true, extra: true, new: true },
   notifyOwn: false,
   hideContent: false, // notificações sem título/texto e sem guardar o texto das respostas
