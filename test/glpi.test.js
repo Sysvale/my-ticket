@@ -38,10 +38,10 @@ test('cliente inicia sessão com user_token e renova ao receber 401', async () =
       return res(200, { session_token: `S${logins}` });
     }
     if (init.headers['Session-Token'] === 'S1') return res(401, ['ERROR_SESSION_TOKEN_INVALID', 'expirou']);
-    return res(200, { session: { glpiID: '7', glpifriendlyname: 'Igor C' } });
+    return res(200, { session: { glpiID: '7', glpifriendlyname: 'Igor C', glpigroups: ['3', 4, 0, 'x'] } });
   };
   const api = createClient({ ...CFG, fetchImpl });
-  assert.deepEqual(await api.me(), { id: 7, name: 'Igor C' });
+  assert.deepEqual(await api.me(), { id: 7, name: 'Igor C', groups: [3, 4] });
   assert.equal(logins, 2);
   assert.equal(calls[0].url, 'https://glpi.test/apirest.php/initSession');
   assert.equal(calls[0].headers.Authorization, 'user_token UT');

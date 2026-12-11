@@ -8,6 +8,7 @@ export const FIELD = {
   ID: 2,
   REQUESTER: 4,
   TECH: 5,
+  GROUP_TECH: 8, // grupo técnico atribuído
   STATUS: 12,
   DATE_MOD: 19,
   WATCHER: 66,
@@ -151,7 +152,9 @@ export function createClient({
       const data = await request('getFullSession');
       const s = data?.session ?? {};
       if (!s.glpiID) throw new GlpiError('Não foi possível identificar o usuário do token', { code: 'AUTH' });
-      return { id: Number(s.glpiID), name: s.glpifriendlyname || s.glpiname || '' };
+      // glpigroups: grupos do usuário nas entidades ativas da sessão (usados no papel "grupo").
+      const groups = Array.isArray(s.glpigroups) ? s.glpigroups.map(Number).filter((g) => Number.isInteger(g) && g > 0) : [];
+      return { id: Number(s.glpiID), name: s.glpifriendlyname || s.glpiname || '', groups };
     },
 
     async version() {

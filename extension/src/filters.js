@@ -7,7 +7,7 @@ export const DEFAULT_FILTERS = Object.freeze({
   q: '',
   unread: false,
   status: 'all', // all | open | done | 1..4
-  role: 'all', // all | assigned | observer | requester | manual
+  role: 'all', // all | assigned | observer | requester | group | manual
   entity: 'all',
   extra: 'all', // all | NO_EXTRA | <valor>
   priority: 'all', // all | high (>=4) | medium (3) | low (<=2)

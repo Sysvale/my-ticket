@@ -638,6 +638,7 @@ const ROLE_OPTIONS = [
   { value: 'assigned', label: 'Atribuído a mim' },
   { value: 'observer', label: 'Observador' },
   { value: 'requester', label: 'Requerente' },
+  { value: 'group', label: 'Do meu grupo' },
   { value: 'manual', label: 'Acompanhado manualmente' },
 ];
 const PRIORITY_OPTIONS = [
